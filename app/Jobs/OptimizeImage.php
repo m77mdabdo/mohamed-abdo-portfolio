@@ -78,7 +78,7 @@ class OptimizeImage implements ShouldQueue
                 if (! is_dir(dirname($abs))) {
                     mkdir(dirname($abs), 0755, true);
                 }
-                $ok = $format === 'webp' ? imagewebp($resized, $abs, 80) : imageavif($resized, $abs, 52, 8);
+                $ok = $format === 'webp' ? imagewebp($resized, $abs, 80) : $this->writeAvif($resized, $abs);
                 if ($ok) {
                     $out[] = ['format' => $format, 'width' => $width, 'path' => $path];
                 }
@@ -86,6 +86,27 @@ class OptimizeImage implements ShouldQueue
         }
 
         return $out;
+    }
+
+    /**
+     * Some PHP builds report AVIF support in gd_info() but refuse to encode ("AVIF image support has been
+     * disabled"). That must cost only the AVIF copies, not mark the whole upload failed: WebP still covers
+     * every browser.
+     */
+    private function writeAvif(GdImage $image, string $abs): bool
+    {
+        try {
+            $ok = imageavif($image, $abs, 52, 8);
+        } catch (Throwable) {
+            $ok = false;
+        }
+        if (! $ok || ! is_file($abs) || filesize($abs) === 0) {
+            @unlink($abs);
+
+            return false;
+        }
+
+        return true;
     }
 
     private function load(string $path, string $mime): GdImage

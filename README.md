@@ -240,6 +240,7 @@ GSAP: GreenSock Standard "no charge" licence (<https://gsap.com/standard-license
 
 ## Changelog
 
+- Security update: symfony/routing, mailer, http-kernel, html-sanitizer and league/csv moved to patched releases (7 advisories). Image optimisation no longer fails the whole upload when the PHP build can't encode AVIF; it keeps the WebP copies. See [docs/security-audit-2026-11.md](docs/security-audit-2026-11.md).
 - Dashboard lists (pages, projects, shared lists) show each translated title once, in the dashboard language;
   they used to repeat it ("Home, Home").
 - README with screenshots of the public site and dashboard (desktop and mobile, Arabic and English).
