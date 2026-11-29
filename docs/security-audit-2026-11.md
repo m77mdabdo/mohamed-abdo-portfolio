@@ -28,3 +28,30 @@
 - `APP_DEBUG=false` و`APP_ENV=production` و`SESSION_SECURE_COOKIE=true` في `.env` الإنتاج.
 - إن كان الموقع خلف بروكسي أو CDN: ضبط `trustProxies` حتى يعمل تحديد معدل نموذج التواصل لكل زائر.
 - يُنصح بتفعيل التحقق الثنائي (MFA) لحساب المالك من صفحة الملف الشخصي.
+
+## تحديث 29 نوفمبر 2026: الاعتماديات وصور AVIF
+
+### ثغرات معروفة في الاعتماديات (تم إصلاحها)
+
+نُقلت كل حزمة إلى أحدث إصدار ترقيعي داخل نفس الإصدار الفرعي، مثل `composer update <package>`:
+
+| الحزمة | من | إلى | السبب |
+|---|---|---|---|
+| symfony/routing | 8.1.11 | 8.1.12 | CVE-2026-133746 وCVE-2026-133754: روابط مولّدة قد تشير إلى نطاق آخر |
+| symfony/mailer | 8.1.10 | 8.1.12 | CVE-2026-133755 وCVE-2026-133751: حقن رد بعد STARTTLS وتجاوز `require_tls` |
+| symfony/http-kernel | 8.1.11 | 8.1.13 | CVE-2026-133743: ترويسات Forwarded تغيّر روابط `asset()` و`absolute_url()` |
+| symfony/html-sanitizer | 8.1.11 | 8.1.13 | CVE-2026-133756: تجاوز فحص روابط meta refresh |
+| league/csv | 9.29.0 | 9.29.1 | حجب خدمة في CharsetConverter |
+| symfony/http-foundation | 8.1.11 | 8.1.13 | لا ثغرة، لكن http-kernel الجديد يتطلبه |
+
+`npm audit`: لا توجد ثغرات.
+
+### صور AVIF
+
+بعض نسخ PHP تقول في `gd_info()` إن AVIF مدعوم، لكنها ترفض الترميز («AVIF image support has been disabled»).
+كان هذا التحذير يُفشل `OptimizeImage` بالكامل، فتُعلَّم الصورة «failed» ولا تُنشأ حتى نسخ WebP، ويُعرض الأصل الكبير.
+الآن فشل AVIF يلغي نسخ AVIF فقط، وتبقى نسخ WebP تعمل كالمعتاد.
+
+### الاختبارات
+
+`php artisan test`: 65 ناجح وواحد متخطّى، 0 فاشل.
