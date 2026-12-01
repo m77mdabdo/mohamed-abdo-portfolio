@@ -18,7 +18,7 @@ class OptimizeImage implements ShouldQueue
 {
     use Queueable;
 
-    public const WIDTHS = [640, 1280, 1920];
+    public const WIDTHS = [640, 960, 1280, 1920];
 
     public int $tries = 2;
 

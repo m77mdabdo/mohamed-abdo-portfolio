@@ -21,7 +21,7 @@
     </ul>
     <div class="preview" data-preview aria-hidden="true"><div class="strip" data-strip>
         @foreach($projects as $p)
-            @if($cover = $site->media($p['cover_media_id']))<img src="{{ $cover->url() }}" alt="" loading="lazy" decoding="async" width="420" height="263">@else<i></i>@endif
+            @if($cover = $site->media($p['cover_media_id']))<x-picture :media="$cover" alt="" sizes="420px" />@else<i></i>@endif
         @endforeach
     </div></div>
 </section>

@@ -68,6 +68,8 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make(fn () => __('Inbox & people')),
             ])
             ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => Blade::render('filament.locale-switch'))
+            // Phones: section names in the page editor wrap instead of being cut to a few letters.
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => '<style>@media (max-width: 640px) { .fi-fo-builder-item-header-label, .fi-fo-builder-item-header-label * { white-space: normal; overflow: visible; text-overflow: clip; } }</style>')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([Dashboard::class])

@@ -45,7 +45,8 @@ final class PageRenderer
             if (! $type->shouldRender($section, $context, $prepared)) {
                 continue;
             }
-            $out[] = ['view' => $type->view(), 'data' => ['s' => $section, 'site' => $this->site, 'locale' => $locale] + $prepared];
+            // first: the section opens the page, so its main image is the likely LCP and loads with priority
+            $out[] = ['view' => $type->view(), 'data' => ['s' => $section, 'site' => $this->site, 'locale' => $locale, 'first' => $out === []] + $prepared];
         }
 
         return $out;

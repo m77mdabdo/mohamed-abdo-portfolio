@@ -16,7 +16,7 @@
             @foreach($projects as $i => $p)
                 <a class="card" href="{{ route('projects.show', ['locale' => $locale, 'slug' => $p['slug']]) }}" data-cursor="{{ $s->t('cursor_label') }}">
                     <div class="media" style="--tone:{{ hex_color($p['color'], '#1C181A') }}">
-                        <x-picture :media="$site->media($p['cover_media_id'])" :alt="tr($p['title']).' — '.tr($p['kind'])" sizes="(max-width: 760px) 80vw, 46vw" :loading="$i < 3 ? 'eager' : 'lazy'" />
+                        <x-picture :media="$site->media($p['cover_media_id'])" :alt="tr($p['title']).' — '.tr($p['kind'])" sizes="(max-width: 760px) 80vw, 46vw" :loading="($first ?? false) && $i < 3 ? 'eager' : 'lazy'" :priority="($first ?? false) && $i === 0" />
                         <div class="shine"></div>
                     </div>
                     <div class="info">

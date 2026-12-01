@@ -3,7 +3,7 @@
     @if($s->on('show_card'))
         <div class="cv-card">
             <div class="cv-light" aria-hidden="true"></div>
-            <x-picture :media="$portrait" alt="" sizes="(max-width: 900px) 80vw, 40vw" />
+            <x-picture :media="$portrait" alt="" sizes="(max-width: 900px) 80vw, 40vw" :priority="$first ?? false" />
             <div class="cv-id"><span class="mono keep">{{ tr($identity['role']) }}</span><strong>{{ tr($identity['name']) }}</strong></div>
         </div>
     @endif

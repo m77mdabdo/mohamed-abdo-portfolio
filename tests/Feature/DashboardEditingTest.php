@@ -83,7 +83,7 @@ class DashboardEditingTest extends TestCase
         $this->assertSame('ready', $media->status);
         $formats = collect($media->variants)->pluck('format')->unique()->values()->all();
         $this->assertContains('webp', $formats);
-        $this->assertSame([640, 1280, 1920, 2000], collect($media->variants)->where('format', 'webp')->pluck('width')->sort()->values()->all());
+        $this->assertSame([640, 960, 1280, 1920, 2000], collect($media->variants)->where('format', 'webp')->pluck('width')->sort()->values()->all());
         foreach ($media->variants as $variant) {
             Storage::disk('public')->assertExists($variant['path']);
         }

@@ -144,7 +144,7 @@ class EditPageContent extends ResourcePage
                 if (! $state) {
                     return $label;
                 }
-                $anchor = ($state['anchor'] ?? null) ? '  #'.$state['anchor'] : '';
+                $anchor = ($state['anchor'] ?? null) ? "  \u{2068}#{$state['anchor']}\u{2069}" : ''; // isolated so RTL shows #top, not top#
                 $hidden = ($state['visible'] ?? true) ? '' : '  · '.__('hidden');
 
                 return $label.$anchor.$hidden;
