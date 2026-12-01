@@ -10,7 +10,6 @@ use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
-use Illuminate\Support\Facades\Gate;
 
 class ListProjects extends ListRecords
 {
@@ -26,7 +25,7 @@ class ListProjects extends ListRecords
         return [
             CreateAction::make()->label(__('New project')),
             Action::make('publishAll')->label(__('Publish all project changes'))->icon('heroicon-o-rocket-launch')
-                ->visible(fn () => Gate::allows('publish'))
+                ->authorize('publish')
                 ->requiresConfirmation()
                 ->action(function () {
                     $publisher = app(Publisher::class);

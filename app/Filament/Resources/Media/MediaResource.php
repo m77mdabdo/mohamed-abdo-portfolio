@@ -97,7 +97,7 @@ class MediaResource extends Resource
                         Notification::make()->success()->title(__('The copies are being re-created. Reload in a few seconds.'))->send();
                     }),
                 Action::make('delete')->label(__('Delete'))->icon('heroicon-o-trash')->color('danger')
-                    ->visible(fn (Media $m) => Gate::allows('delete', $m))
+                    ->authorize(fn (Media $m) => Gate::allows('delete', $m))
                     ->requiresConfirmation()
                     ->modalDescription(__('The file is checked first: if a page, project, setting or the live site still uses it, it is not deleted.'))
                     ->action(function (Media $m) {

@@ -138,7 +138,7 @@ class EditMenus extends Page
                     }
                 }),
             Action::make('publish')->label(__('Publish menus'))->icon('heroicon-o-rocket-launch')
-                ->visible(fn () => Gate::allows('publish'))->requiresConfirmation()
+                ->authorize('publish')->requiresConfirmation()
                 ->action(function () {
                     if (! $this->saveDraft(false)) {
                         return;
@@ -149,7 +149,7 @@ class EditMenus extends Page
                     Notification::make()->success()->title(__('Menus published.'))->send();
                 }),
             Action::make('discard')->label(__('Discard changes'))->icon('heroicon-o-arrow-uturn-left')->color('danger')->link()
-                ->visible(fn () => Gate::allows('publish'))->requiresConfirmation()
+                ->authorize('publish')->requiresConfirmation()
                 ->action(function () {
                     foreach (Menu::query()->get() as $menu) {
                         app(Publisher::class)->discard(new MenuSubject($menu));

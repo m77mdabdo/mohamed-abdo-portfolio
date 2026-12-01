@@ -9,7 +9,6 @@ use App\Filament\Resources\Projects\Pages\CreateProject;
 use App\Models\Project;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -87,7 +86,7 @@ class ProjectsTest extends TestCase
         $this->get('/en/projects/cashier')->assertNotFound();
 
         Project::query()->where('slug', 'masar')->first()->delete();
-        Cache::flush();
         $this->get('/en/work')->assertDontSee('/en/projects/masar"', false);
+        $this->get('/en/projects/masar')->assertNotFound();
     }
 }

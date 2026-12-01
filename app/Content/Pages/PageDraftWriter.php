@@ -75,6 +75,7 @@ final class PageDraftWriter
     {
         $keep = [];
         $anchors = [];
+        $seen = [];
         foreach (array_values($sections) as $i => $input) {
             $type = $this->registry->get((string) ($input['type'] ?? ''));
             if (! $type) {
@@ -91,9 +92,12 @@ final class PageDraftWriter
                 $anchors[] = $anchor;
             }
 
-            $section = filled($input['uid'] ?? null)
-                ? PageSection::query()->where('page_id', $page->id)->where('uid', $input['uid'])->first() ?? new PageSection
+            // "Duplicate section" copies the uid too: the second item with a uid becomes a new section.
+            $uid = (string) ($input['uid'] ?? '');
+            $section = $uid !== '' && ! isset($seen[$uid])
+                ? PageSection::query()->where('page_id', $page->id)->where('uid', $uid)->first() ?? new PageSection
                 : new PageSection;
+            $seen[$uid] = true;
             $section->fill([
                 'page_id' => $page->id,
                 'type' => $type->key(),

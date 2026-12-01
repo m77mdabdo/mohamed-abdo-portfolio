@@ -28,8 +28,9 @@ class Backup extends Command
         $stamp = now()->format('Ymd-His');
         $sql = "{$dir}/db-{$conn['database']}-{$stamp}.sql.gz";
 
+        // bash with pipefail: a dump that dies half-way must fail, not report gzip's success.
         $dump = Process::fromShellCommandline(
-            '"$BIN" --single-transaction --no-tablespaces --default-character-set=utf8mb4 $EXTRA '
+            'set -o pipefail; "$BIN" --single-transaction --no-tablespaces --default-character-set=utf8mb4 $EXTRA '
             .$this->clientTarget($conn).' -u"$USER_NAME" "$DB" | gzip -9 > "$OUT"',
             null,
             $this->clientEnv($conn) + ['BIN' => config('portfolio.mysqldump'), 'DB' => $conn['database'], 'OUT' => $sql,

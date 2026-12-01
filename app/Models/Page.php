@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Content\ContentCache;
 use App\Models\Concerns\HasTranslatableFields;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -49,6 +50,12 @@ class Page extends Model
     public function subjectKey(): string
     {
         return 'page:'.$this->id;
+    }
+
+    protected static function booted(): void
+    {
+        // A deleted page leaves the website at once, not at the next publish.
+        static::deleted(fn (self $page) => ContentCache::forget($page->subjectKey()));
     }
 
     public function scopeOrdered(Builder $query): Builder

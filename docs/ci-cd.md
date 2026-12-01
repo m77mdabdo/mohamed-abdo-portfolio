@@ -20,13 +20,22 @@
 2. وتنجح المهام الثلاث السابقة،
 3. ويكون المتغير `DEPLOY_ENABLED` = `true`.
 
-وقتها تدخل السيرفر بـ SSH وتشغّل:
+وقتها:
 
-```bash
-cd "$DEPLOY_PATH" && git pull --ff-only origin main && bash scripts/deploy.sh
-```
+1. تبني الواجهة (`npm ci && npm run build`) داخل GitHub نفسه، لأن السيرفر ليس عليه Node.
+2. تحزم الملفات المتتبَّعة في Git + `public/build` في `release.tar.gz` (بدون `.env` أو `vendor` أو `node_modules`).
+3. ترفع الحزمة و`deploy/remote-deploy.sh` إلى `DEPLOY_PATH` (مثل `~/apps/mohamedabdoo`) وتشغّله.
 
-و`scripts/deploy.sh` يأخذ نسخة احتياطية للقاعدة قبل أي migration، ويضع الموقع في الصيانة أثناء التحديث فقط، وينتهي بـ `portfolio:preflight`.
+`deploy/remote-deploy.sh` على السيرفر:
+
+- يفك الحزمة في `releases/<الوقت>-<commit>` ويربطها بـ `shared/.env` و`shared/storage` (الصور المرفوعة والنسخ الاحتياطية والسجلات لا تضيع مع أي نشر).
+- `composer install --no-dev`، ويرفض الإكمال لو `.env` فيه `APP_DEBUG=true` أو `APP_ENV` غير production.
+- نسخة احتياطية للقاعدة قبل أي migration جديدة (ويتوقف لو فشلت)، ثم `migrate`، واستيراد المحتوى الأصلي في أول تثبيت فقط.
+- `optimize` ثم يحوّل الرابط `current` للنسخة الجديدة دفعة واحدة، فلا يرى الزائر موقعاً نصف محدَّث.
+- يحتفظ بآخر 5 نسخ. للرجوع لنسخة سابقة: `ln -sfn ~/apps/mohamedabdoo/releases/<القديمة> ~/apps/mohamedabdoo/current`.
+- ينتهي بـ `portfolio:preflight` ليعرض ما تبقى (البريد، حساب المالك…) دون إسقاط النشر.
+
+مجلد الدومين يشير للنسخة الحالية: `~/domains/mohamedabdoo.com/public_html -> ~/apps/mohamedabdoo/current/public`.
 
 ### التفعيل (مرة واحدة)
 
@@ -39,7 +48,7 @@ cd "$DEPLOY_PATH" && git pull --ff-only origin main && bash scripts/deploy.sh
 | Secret | `DEPLOY_HOST` | عنوان السيرفر |
 | Secret | `DEPLOY_PORT` | منفذ SSH (Hostinger غالباً 65002) |
 | Secret | `DEPLOY_USER` | مستخدم SSH |
-| Secret | `DEPLOY_PATH` | مسار المشروع على السيرفر، مثل `/home/u123/portfolio` |
+| Secret | `DEPLOY_PATH` | مجلد التطبيق على السيرفر: `/home/<user>/apps/mohamedabdoo` |
 | Secret | `DEPLOY_SSH_KEY` | المفتاح الخاص لمفتاح النشر |
 | Secret | `DEPLOY_KNOWN_HOSTS` | ناتج `ssh-keyscan -p <port> <host>` |
 | Variable | `DEPLOY_ENABLED` | `true` |

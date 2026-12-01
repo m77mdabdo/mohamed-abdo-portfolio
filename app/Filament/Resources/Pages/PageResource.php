@@ -87,7 +87,7 @@ class PageResource extends Resource
                 Action::make('edit')->label(__('Open editor'))->icon('heroicon-o-pencil-square')
                     ->url(fn (Page $record) => static::getUrl('edit', ['record' => $record])),
                 DeleteAction::make()
-                    ->visible(fn (Page $record) => ! $record->isSystem() && Gate::allows('publish'))
+                    ->authorize('publish')->visible(fn (Page $record) => ! $record->isSystem())
                     ->modalDescription(__('The page disappears from the website immediately. Its published history is kept.')),
             ])
             ->recordUrl(fn (Page $record) => static::getUrl('edit', ['record' => $record]));

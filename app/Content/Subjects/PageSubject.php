@@ -85,5 +85,7 @@ final class PageSubject implements ContentSubject
             $keep[] = $model->id;
         }
         $page->sections()->getQuery()->whereNotIn('id', $keep)->delete();
+        // An editor still holding the older version must reload instead of saving over the restored one.
+        $page->increment('lock_version');
     }
 }

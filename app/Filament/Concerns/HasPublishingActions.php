@@ -53,7 +53,7 @@ trait HasPublishingActions
                 ->action(fn () => $this->saveDraft()),
             $previews ? ActionGroup::make($previews)->label(__('Preview'))->icon('heroicon-o-eye')->button()->color('gray') : null,
             Action::make('publish')->label(__('Publish'))->icon('heroicon-o-rocket-launch')->color('primary')
-                ->visible(fn () => Gate::allows('publish'))
+                ->authorize('publish')
                 ->requiresConfirmation()
                 ->modalHeading(__('Publish these changes?'))
                 ->modalDescription(__('Visitors will see this version straight away. The current live version stays in the history and can be restored.'))
@@ -73,7 +73,7 @@ trait HasPublishingActions
                     'canPublish' => Gate::allows('publish'),
                 ])),
             Action::make('discard')->label(__('Discard changes'))->icon('heroicon-o-arrow-uturn-left')->color('danger')->link()
-                ->visible(fn () => Gate::allows('publish') && app(Publisher::class)->live($this->subject()->key()) !== null)
+                ->authorize('publish')->visible(fn () => app(Publisher::class)->live($this->subject()->key()) !== null)
                 ->requiresConfirmation()
                 ->modalDescription(__('The draft goes back to exactly what the website shows now. Unpublished edits are lost.'))
                 ->action(function () {

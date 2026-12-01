@@ -13,7 +13,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Illuminate\Support\Facades\Gate;
 
 /** Project list: drag to reorder, quick featured/visible switches, publishing state per project. */
 final class ProjectsTable
@@ -44,7 +43,7 @@ final class ProjectsTable
             ->recordActions([
                 Action::make('view')->label(__('View live'))->icon('heroicon-o-arrow-top-right-on-square')->color('gray')
                     ->url(fn (Project $r) => route('projects.show', ['locale' => app()->getLocale(), 'slug' => $r->slug]))->openUrlInNewTab(),
-                DeleteAction::make()->visible(fn () => Gate::allows('publish'))
+                DeleteAction::make()->authorize('publish')
                     ->modalDescription(__('The project disappears from the website immediately. Its images stay in the media library.')),
             ]);
     }

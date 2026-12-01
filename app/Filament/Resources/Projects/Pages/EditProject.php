@@ -11,7 +11,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /** @property Project $record */
@@ -95,7 +94,7 @@ class EditProject extends EditRecord
     {
         return [
             ...$this->publishingActions(),
-            DeleteAction::make()->visible(fn () => Gate::allows('publish')),
+            DeleteAction::make()->authorize('publish'),
         ];
     }
 

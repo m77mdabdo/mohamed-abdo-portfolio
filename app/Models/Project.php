@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Content\ContentCache;
 use App\Models\Concerns\HasTranslatableFields;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -49,6 +50,8 @@ class Project extends Model
         static::saved(function (self $project) {
             SlugRedirect::query()->where('kind', 'project')->where('old_slug', $project->slug)->delete();
         });
+        // A deleted project leaves the website at once, not at the next publish.
+        static::deleted(fn (self $project) => ContentCache::forget($project->subjectKey()));
     }
 
     /** @return BelongsTo<Media, $this> */

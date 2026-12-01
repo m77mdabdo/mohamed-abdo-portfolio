@@ -35,6 +35,8 @@ final class SafeUrl
 
     public static function isExternal(string $url): bool
     {
-        return (bool) preg_match('#^https?://#i', $url) && ! str_starts_with($url, (string) config('app.url'));
+        // Compare hosts, not prefixes: https://site.com.evil.example is external.
+        return (bool) preg_match('#^https?://#i', $url)
+            && strcasecmp((string) parse_url($url, PHP_URL_HOST), (string) parse_url((string) config('app.url'), PHP_URL_HOST)) !== 0;
     }
 }

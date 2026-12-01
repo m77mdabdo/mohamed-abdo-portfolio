@@ -240,6 +240,8 @@ GSAP: GreenSock Standard "no charge" licence (<https://gsap.com/standard-license
 
 ## Changelog
 
+- Continuous deployment builds the front-end in GitHub Actions and ships a release archive; `deploy/remote-deploy.sh` installs it next to the previous five releases on the server and switches atomically (shared `.env` and storage, backup before migrations, refuses a debug configuration). See [docs/ci-cd.md](docs/ci-cd.md).
+- Pre-launch review fixes: Filament 5.12 and Symfony patches (`composer audit` clean); owner-only dashboard actions are authorised on the server, not just hidden; a deleted page or project leaves the site at once; "Duplicate section" keeps both sections; restoring a page version makes stale editors reload; backups fail when the dump is cut short; external-link detection compares hosts.
 - Security update: symfony/routing, mailer, http-kernel, html-sanitizer and league/csv moved to patched releases (7 advisories). Image optimisation no longer fails the whole upload when the PHP build can't encode AVIF; it keeps the WebP copies. See [docs/security-audit-2026-11.md](docs/security-audit-2026-11.md).
 - Dashboard lists (pages, projects, shared lists) show each translated title once, in the dashboard language;
   they used to repeat it ("Home, Home").

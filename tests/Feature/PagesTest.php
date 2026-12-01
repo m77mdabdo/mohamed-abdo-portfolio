@@ -73,6 +73,23 @@ class PagesTest extends TestCase
         $this->get('/en/lab')->assertRedirect('/en/studio')->assertStatus(301);
     }
 
+    public function test_a_duplicated_section_is_saved_as_a_new_section(): void
+    {
+        $page = Page::query()->create(['slug' => 'lab', 'title' => ['en' => 'Lab', 'ar' => 'المختبر'], 'seo' => []]);
+        $writer = app(PageDraftWriter::class);
+        $writer->save($page, [], [$this->section('text_block', 'Original', 'أصل')], 0);
+        $uid = $page->refresh()->sections->first()->uid;
+
+        // The dashboard's "duplicate" copies every field, uid included.
+        $writer->save($page, [], [$this->section('text_block', 'Original', 'أصل', uid: $uid), $this->section('text_block', 'Copy', 'نسخة', uid: $uid)], $page->lock_version);
+
+        $sections = $page->refresh()->sections;
+        $this->assertCount(2, $sections);
+        $this->assertSame($uid, $sections[0]->uid);
+        $this->assertNotSame($uid, $sections[1]->uid);
+        $this->assertSame('Copy', $sections[1]->data['title']['en']);
+    }
+
     public function test_system_page_addresses_cannot_change(): void
     {
         $this->importReference();
