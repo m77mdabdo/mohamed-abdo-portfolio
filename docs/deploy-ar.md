@@ -19,9 +19,13 @@ cd ~ && git clone https://github.com/m77mdabdo/mohamed-abdo-portfolio.git portfo
 
 اجعل **جذر الموقع** (Document root) هو مجلد `portfolio/public`. إن كانت الاستضافة تفرض `public_html`:
 
+على Hostinger مجلد الدومين هو `~/domains/<الدومين>/public_html` (وليس `~/public_html`). احتفظ بنسخة منه بدل حذفه:
+
 ```bash
-rm -rf ~/public_html && ln -s ~/portfolio/public ~/public_html
+mv ~/domains/mohamedabdoo.com/public_html ~/domains/mohamedabdoo.com/public_html.orig && ln -s ~/portfolio/public ~/domains/mohamedabdoo.com/public_html
 ```
+
+> النشر التلقائي من GitHub (الموصى به) يستخدم تخطيطاً مختلفاً: `~/apps/mohamedabdoo/current/public`. راجع [ci-cd.md](ci-cd.md).
 
 ## 2) ملف الإعدادات
 
