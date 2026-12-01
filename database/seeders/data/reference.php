@@ -148,7 +148,7 @@ return [
             'brief' => $b('Present a premium consultancy to investors from many countries — and let the team manage every page, in every language, without touching code.', 'تقديم شركة استشارية راقية لمستثمرين من دول متعددة — وتمكين الفريق من إدارة كل صفحة، بكل لغة، دون المساس بالكود.'),
             'built' => $b('A Laravel and React site with a landmark slideshow, an interactive map of the 13 Saudi regions and investor guides, backed by a Filament dashboard with roles, permissions and two-factor authentication. Drafts go live only after a content manager approves them.', 'موقع بـ Laravel وReact يضم عرضاً لأبرز معالم المملكة، وخريطة تفاعلية لمناطقها الـ13، وأدلة للمستثمرين، تديره لوحة Filament بأدوار وصلاحيات وتحقق بخطوتين. ولا تُنشر المسودات إلا بعد اعتماد مدير المحتوى.'),
             'features' => [$b('Six languages, with full right-to-left support', 'ست لغات مع دعم كامل للاتجاه من اليمين لليسار'), $b('Interactive map of the 13 regions', 'خريطة تفاعلية لمناطق المملكة الـ13'), $b('Approval workflow before publishing', 'مسار اعتماد قبل النشر'), $b('379 automated tests', '379 اختباراً آلياً')],
-            'repo' => 'https://github.com/m77mdabdo/creative_mark',
+            'live' => 'https://www.creativemaark.com', 'repo' => 'https://github.com/m77mdabdo/creative_mark',
         ],
         [
             'slug' => 'dar-el-jamila', 'title' => $b('Dar El-Jamila', 'دار الجميلة'), 'kind' => $b('Luxury fashion e-commerce', 'متجر أزياء فاخر'), 'year' => '2026', 'status' => $b('Live', 'منشور'), 'color' => '#60172A',
