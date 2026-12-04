@@ -81,6 +81,12 @@ final class Site
             : route('page', ['locale' => $locale, 'slug' => $page['slug']]);
     }
 
+    /** Published (or, in a preview, draft) snapshot of a campaign landing page. */
+    public function landing(int $id): ?array
+    {
+        return $this->reader->get('landing:'.$id);
+    }
+
     // ------------------------------------------------------------- projects
 
     /** @return array<int, array> visible projects in display order (sort_order, then id) */

@@ -56,24 +56,33 @@
     <style nonce="{{ Vite::cspNonce() }}">:root{--brick:{{ $look['accent'] }};--turq:{{ $look['signal'] }}}</style>
     <script nonce="{{ Vite::cspNonce() }}">document.documentElement.classList.replace('no-js','js')</script>
     @vite(['resources/css/site.css', 'resources/ts/site.ts'])
+    @include('partials.tracking-head')
     @if($meta['jsonld'])
         <script type="application/ld+json" nonce="{{ Vite::cspNonce() }}">{!! json_encode($meta['jsonld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     @endif
 </head>
-<body class="{{ $bodyClass ?? '' }}">
+<body class="{{ $bodyClass ?? '' }}{{ ($focused ?? false) ? ' is-landing' : '' }}">
 @if($site->isPreview())
-    <div class="preview-bar mono" role="status">{{ $site->ui('preview.banner') }} <a href="{{ url('/admin') }}">{{ $site->ui('preview.exit') }}</a></div>
+    <div class="preview-bar mono" role="status">{{ $site->ui('preview.banner') }} <a href="{{ url(request()->routeIs('landing.preview') ? '/ads' : '/admin') }}">{{ $site->ui('preview.exit') }}</a></div>
 @endif
 <a class="skip mono" href="#main">{{ tr($header['skip_label']) }}</a>
 
-@include('partials.header')
+@if($focused ?? false)
+    {{-- Campaign landing page: logo and language only, so the visitor stays on the offer. --}}
+    @include('partials.landing-header')
+@else
+    @include('partials.header')
+@endif
 
 <main id="main" tabindex="-1">
     @yield('content')
 </main>
 
-@include('partials.footer')
+@if(! ($focused ?? false))
+    @include('partials.footer')
+@endif
 @include('partials.float-contact')
+@include('partials.consent')
 
 <div id="curtain" aria-hidden="true"></div>
 @if($look['grain'] ?? true)<div class="grain" aria-hidden="true"></div>@endif

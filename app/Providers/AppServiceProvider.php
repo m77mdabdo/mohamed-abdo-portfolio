@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Ads\Reports\AdReports;
+use App\Ads\Tracking\TrackingSettings;
 use App\Content\Contracts\ContentReader;
 use App\Content\MediaResolver;
 use App\Content\Publisher;
@@ -10,9 +12,12 @@ use App\Content\Sections\SectionRegistry;
 use App\Content\Site;
 use App\Content\SubjectRegistry;
 use App\Models\ActivityLog;
+use App\Models\Campaign;
+use App\Models\CampaignSpend;
 use App\Models\Category;
 use App\Models\ContactMessage;
 use App\Models\Experience;
+use App\Models\LandingPage;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\ProcessStep;
@@ -23,8 +28,10 @@ use App\Models\SpokenLanguage;
 use App\Models\Stat;
 use App\Models\Technology;
 use App\Models\Testimonial;
+use App\Models\TrackingLink;
 use App\Models\User;
 use App\Policies\ActivityLogPolicy;
+use App\Policies\AdsPolicy;
 use App\Policies\ContactMessagePolicy;
 use App\Policies\ContentPolicy;
 use App\Policies\MediaPolicy;
@@ -51,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(ContentReader::class, PublishedReader::class);
         $this->app->scoped(MediaResolver::class);
         $this->app->scoped(Site::class);
+        $this->app->scoped(TrackingSettings::class); // read once per request (the page asks several times)
+        $this->app->scoped(AdReports::class);
     }
 
     public function boot(): void
@@ -71,12 +80,17 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ContactMessage::class, ContactMessagePolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(ActivityLog::class, ActivityLogPolicy::class);
+        foreach ([Campaign::class, CampaignSpend::class, LandingPage::class, TrackingLink::class] as $model) {
+            Gate::policy($model, AdsPolicy::class);
+        }
 
         Gate::define('publish', fn (User $user) => $user->is_active && $user->isOwner());
         Gate::define('manage-settings', fn (User $user) => $user->is_active && $user->isOwner());
         Gate::define('manage-users', fn (User $user) => $user->is_active && $user->isOwner());
         Gate::define('view-activity', fn (User $user) => $user->is_active && $user->isOwner());
-        Gate::define('edit-content', fn (User $user) => $user->is_active);
+        Gate::define('edit-content', fn (User $user) => $user->canEditContent());
+        // The ads dashboard: campaigns, tracking, landing pages (including publishing them) and leads.
+        Gate::define('manage-ads', fn (User $user) => $user->canManageAds());
 
         RateLimiter::for('contact', fn (Request $request) => [
             Limit::perMinute(3)->by('contact-min:'.$request->ip()),

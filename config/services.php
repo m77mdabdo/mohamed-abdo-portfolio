@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+    // Server-side conversions (ads dashboard). Tokens are entered in the dashboard and stored encrypted.
+    'meta_capi' => [
+        'graph_version' => env('META_GRAPH_VERSION', 'v26.0'),
+    ],
+    'tiktok_events' => [
+        'endpoint' => env('TIKTOK_EVENTS_ENDPOINT', 'https://business-api.tiktok.com/open_api/v1.3/event/track/'),
+    ],
+
 ];

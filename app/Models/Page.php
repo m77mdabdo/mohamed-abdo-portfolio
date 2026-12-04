@@ -22,7 +22,7 @@ class Page extends Model
     public const SYSTEM = ['home', 'work', 'about', 'services', 'cv', 'contact'];
 
     /** Slugs that would clash with fixed routes. */
-    public const RESERVED_SLUGS = ['projects', 'preview', 'admin', 'contact-message', 'cv-download', 'storage', 'build', 'sitemap', 'robots', 'up', 'livewire', 'filament', 'media'];
+    public const RESERVED_SLUGS = ['projects', 'preview', 'admin', 'contact-message', 'cv-download', 'storage', 'build', 'sitemap', 'robots', 'up', 'livewire', 'filament', 'media', 'ads', 'lp'];
 
     protected $guarded = ['id', 'lock_version'];
 

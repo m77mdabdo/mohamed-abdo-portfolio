@@ -9,12 +9,12 @@ class ContactMessagePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_active;
+        return $user->canEditContent() || $user->canManageAds(); // media buyers work the same messages as leads
     }
 
     public function view(User $user, ContactMessage $message): bool
     {
-        return $user->is_active;
+        return $user->canEditContent() || $user->canManageAds(); // media buyers work the same messages as leads
     }
 
     public function create(User $user): bool
@@ -24,16 +24,16 @@ class ContactMessagePolicy
 
     public function update(User $user, ContactMessage $message): bool
     {
-        return $user->is_active;
+        return $user->canEditContent() || $user->canManageAds(); // media buyers work the same messages as leads
     }
 
     public function delete(User $user, ContactMessage $message): bool
     {
-        return $user->is_active && $user->isOwner();
+        return $user->canEditContent() && $user->isOwner();
     }
 
     public function deleteAny(User $user): bool
     {
-        return $user->is_active && $user->isOwner();
+        return $user->canEditContent() && $user->isOwner();
     }
 }

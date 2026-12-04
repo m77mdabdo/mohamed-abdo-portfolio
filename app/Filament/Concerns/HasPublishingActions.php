@@ -31,18 +31,30 @@ trait HasPublishingActions
         return null;
     }
 
+    /** Signed preview address for a language; null hides the preview buttons. */
+    protected function previewUrl(string $locale): ?string
+    {
+        return $this->previewPath() !== null ? PreviewLink::to((string) $this->previewPath(), $locale) : null;
+    }
+
+    /** Gate that may publish, restore and discard on this screen (the ads dashboard uses "manage-ads"). */
+    protected function publishAbility(): string
+    {
+        return 'publish';
+    }
+
     /** @return array<int, Action|ActionGroup> */
     protected function publishingActions(): array
     {
         $previews = [];
-        if ($this->previewPath() !== null) {
+        if ($this->previewUrl('en') !== null) {
             foreach (['ar' => __('Preview in Arabic'), 'en' => __('Preview in English')] as $locale => $label) {
                 $previews[] = Action::make('preview_'.$locale)->label($label)->icon('heroicon-o-eye')
                     ->action(function () use ($locale) {
                         if (! $this->saveDraft(notify: false)) {
                             return;
                         }
-                        $this->js('window.open('.json_encode(PreviewLink::to((string) $this->previewPath(), $locale)).', "_blank", "noopener")');
+                        $this->js('window.open('.json_encode($this->previewUrl($locale)).', "_blank", "noopener")');
                     });
             }
         }
@@ -53,7 +65,7 @@ trait HasPublishingActions
                 ->action(fn () => $this->saveDraft()),
             $previews ? ActionGroup::make($previews)->label(__('Preview'))->icon('heroicon-o-eye')->button()->color('gray') : null,
             Action::make('publish')->label(__('Publish'))->icon('heroicon-o-rocket-launch')->color('primary')
-                ->authorize('publish')
+                ->authorize($this->publishAbility())
                 ->requiresConfirmation()
                 ->modalHeading(__('Publish these changes?'))
                 ->modalDescription(__('Visitors will see this version straight away. The current live version stays in the history and can be restored.'))
@@ -70,10 +82,10 @@ trait HasPublishingActions
                 ->modalSubmitAction(false)->modalCancelActionLabel(__('Close'))->modalWidth('3xl')
                 ->modalContent(fn () => view('filament.revision-history', [
                     'revisions' => ContentRevision::query()->where('subject', $this->subject()->key())->with('publisher')->orderByDesc('version')->limit(50)->get(['id', 'subject', 'version', 'note', 'published_by', 'created_at']),
-                    'canPublish' => Gate::allows('publish'),
+                    'canPublish' => Gate::allows($this->publishAbility()),
                 ])),
             Action::make('discard')->label(__('Discard changes'))->icon('heroicon-o-arrow-uturn-left')->color('danger')->link()
-                ->authorize('publish')->visible(fn () => app(Publisher::class)->live($this->subject()->key()) !== null)
+                ->authorize($this->publishAbility())->visible(fn () => app(Publisher::class)->live($this->subject()->key()) !== null)
                 ->requiresConfirmation()
                 ->modalDescription(__('The draft goes back to exactly what the website shows now. Unpublished edits are lost.'))
                 ->action(function () {
@@ -87,7 +99,7 @@ trait HasPublishingActions
     /** Called from the history modal. */
     public function restoreRevision(int $revisionId, bool $publish = false): void
     {
-        abort_unless(Gate::allows('publish'), 403);
+        abort_unless(Gate::allows($this->publishAbility()), 403);
         $revision = ContentRevision::query()->findOrFail($revisionId);
         app(Publisher::class)->restore($this->subject(), $revision, auth()->user(), $publish);
         $this->reloadForm();

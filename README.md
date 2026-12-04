@@ -75,6 +75,19 @@ All screenshots are taken from the running application with the original content
 - Media library, contact inbox, users with owner / editor roles, activity log.
 - Forms only: no JSON, HTML or JavaScript to write.
 
+**Ads Studio (`/ads`, a separate dashboard for media buyers)**
+
+- Own login with an e-mail sign-in code, and its own role: media buyers cannot open `/admin`, editors cannot
+  open `/ads`. Accounts are created by the owner; there is no public sign-up.
+- Pixels and tags by ID only (Meta Pixel + Conversions API, GA4, Google Ads, Google Tag Manager, TikTok Pixel +
+  Events API, Snapchat), loaded only after cookie consent; Lead and Contact events with server-side
+  de-duplication. Tokens are stored encrypted.
+- Campaigns with daily spend, UTM link builder, and attribution (UTM, click ids, landing page) saved on every lead.
+- Landing page builder (`/{ar|en}/lp/{slug}`) on the same section library, with drafts, signed preview,
+  publish, history, a focused header and weighted, sticky A/B variants.
+- Leads inbox with stages, value, notes and CSV export; overview with visits, leads, conversion rate, spend,
+  CPL, CTR and CPC by campaign, source and landing page.
+
 ## Stack
 
 Installed versions (see `composer.lock` / `package-lock.json`):
@@ -205,6 +218,7 @@ daily from the scheduler.
 | Document | Contents |
 | --- | --- |
 | [docs/owner-guide-ar.md](docs/owner-guide-ar.md) | Arabic dashboard guide, and where each visible element is edited |
+| [docs/ads-guide-ar.md](docs/ads-guide-ar.md) | Arabic guide for the media buyer dashboard (`/ads`) |
 | [docs/database.md](docs/database.md) | database schema (ER diagram) and indexes |
 | [docs/content-inventory.md](docs/content-inventory.md) | content imported from the original design |
 | [docs/decisions.md](docs/decisions.md) | architecture and tooling decisions |
@@ -227,6 +241,8 @@ daily from the scheduler.
 - المسودة لا تغيّر الموقع المنشور: حفظ ← معاينة محمية ← نشر ← استعادة أي نسخة سابقة.
 - التشغيل المحلي: افتح **Start Portfolio.command** ثم ادخل على <http://127.0.0.1:8020/ar>، والدشبورد على
   <http://127.0.0.1:8020/admin>.
+- لوحة إعلانات منفصلة للميديا باير على `/ads`: البكسلات والتاجات، الحملات والصرف، روابط UTM، صفحات الهبوط
+  مع اختبار A/B، العملاء المحتملون والتصدير، وتقارير الأداء. الدليل: [docs/ads-guide-ar.md](docs/ads-guide-ar.md).
 - دليل الإدارة الكامل بالعربية: [docs/owner-guide-ar.md](docs/owner-guide-ar.md)، ودليل النشر:
   [docs/deploy-ar.md](docs/deploy-ar.md).
 

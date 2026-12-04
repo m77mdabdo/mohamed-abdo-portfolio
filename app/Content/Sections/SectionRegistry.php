@@ -27,6 +27,9 @@ final class SectionRegistry
         Types\ImageTextSection::class,
         Types\CtaBannerSection::class,
         Types\StatsSection::class,
+        Types\LeadFormSection::class,
+        Types\FeaturesSection::class,
+        Types\FaqSection::class,
     ];
 
     /** @var array<string, SectionType>|null */

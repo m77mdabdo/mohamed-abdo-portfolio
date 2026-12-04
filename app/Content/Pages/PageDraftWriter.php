@@ -2,7 +2,7 @@
 
 namespace App\Content\Pages;
 
-use App\Content\Sections\SectionRegistry;
+use App\Content\Sections\SectionListWriter;
 use App\Models\ActivityLog;
 use App\Models\Page;
 use App\Models\PageSection;
@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class PageDraftWriter
 {
-    public function __construct(private readonly SectionRegistry $registry) {}
+    public function __construct(private readonly SectionListWriter $sections) {}
 
     /**
      * @param  array{title?: array, slug?: string, seo?: array, is_visible?: bool}  $attributes
@@ -73,44 +73,7 @@ final class PageDraftWriter
 
     private function saveSections(Page $page, array $sections): void
     {
-        $keep = [];
-        $anchors = [];
-        $seen = [];
-        foreach (array_values($sections) as $i => $input) {
-            $type = $this->registry->get((string) ($input['type'] ?? ''));
-            if (! $type) {
-                throw ValidationException::withMessages(['sections' => __('Unknown section type: :type', ['type' => (string) ($input['type'] ?? '')])]);
-            }
-
-            $anchor = Str::slug((string) ($input['anchor'] ?? '')) ?: null;
-            if ($anchor !== null) {
-                $base = $anchor;
-                $n = 2;
-                while (in_array($anchor, $anchors, true)) {
-                    $anchor = $base.'-'.$n++;
-                }
-                $anchors[] = $anchor;
-            }
-
-            // "Duplicate section" copies the uid too: the second item with a uid becomes a new section.
-            $uid = (string) ($input['uid'] ?? '');
-            $section = $uid !== '' && ! isset($seen[$uid])
-                ? PageSection::query()->where('page_id', $page->id)->where('uid', $uid)->first() ?? new PageSection
-                : new PageSection;
-            $seen[$uid] = true;
-            $section->fill([
-                'page_id' => $page->id,
-                'type' => $type->key(),
-                'preset' => array_key_exists((string) ($input['preset'] ?? ''), $type->presets()) ? $input['preset'] : null,
-                'anchor' => $anchor,
-                'is_visible' => (bool) ($input['visible'] ?? true),
-                'sort_order' => $i + 1,
-                'schema_version' => 1,
-                'data' => $type->clean((array) ($input['data'] ?? [])),
-            ])->save();
-            $keep[] = $section->id;
-        }
-        PageSection::query()->where('page_id', $page->id)->whereNotIn('id', $keep)->delete();
+        $this->sections->write(PageSection::class, 'page_id', $page->id, $sections);
     }
 
     public static function normaliseSlug(string $slug): string

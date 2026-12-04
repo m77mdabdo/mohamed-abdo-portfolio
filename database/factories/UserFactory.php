@@ -43,6 +43,11 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => 'editor']);
     }
 
+    public function mediaBuyer(): static
+    {
+        return $this->state(fn () => ['role' => 'media_buyer']);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */
