@@ -173,7 +173,7 @@ class LandingPagesTest extends TestCase
     public function test_lead_form_section_is_in_the_site_page_library_too(): void
     {
         $this->importReference();
-        $this->actingAs($this->owner());
+        $this->actingAs($this->owner()->forceFill(['locale' => 'en']));
         $this->get('/admin/pages/'.$this->home()->id.'/edit')->assertOk()->assertSee('Lead form');
     }
 }

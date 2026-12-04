@@ -1,9 +1,9 @@
 {{-- Ads dashboard: campaigns, sources and A/B tests for the chosen period. --}}
 <x-filament-widgets::widget>
-    <div style="display:grid;gap:1.5rem">
+    <div class="ma-ads-grid">
         <x-filament::section :heading="__('Campaigns')" :description="__('Cost per lead turns green when it is at or under the campaign\'s target.')">
             @if($campaigns)
-                <div style="overflow-x:auto">
+                <div class="ma-ads-scroll">
                     <table class="ma-ads-table">
                         <thead><tr>
                             <th>{{ __('Campaign') }}</th><th>{{ __('Status') }}</th><th>{{ __('Visits') }}</th><th>{{ __('Leads') }}</th>
@@ -31,17 +31,17 @@
             @endif
         </x-filament::section>
 
-        <div style="display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+        <div class="ma-ads-grid ma-ads-grid-2">
             <x-filament::section :heading="__('Sources')">
                 @if($sources)
-                    <table class="ma-ads-table">
+                    <div class="ma-ads-scroll"><table class="ma-ads-table">
                         <thead><tr><th>{{ __('Source / medium') }}</th><th>{{ __('Visits') }}</th><th>{{ __('Leads') }}</th><th>{{ __('Conv. rate') }}</th></tr></thead>
                         <tbody>
                         @foreach($sources as $s)
                             <tr><td dir="ltr" style="text-align:start">{{ $s['source'] }} / {{ $s['medium'] }}</td><td>{{ number_format($s['visits']) }}</td><td>{{ number_format($s['leads']) }}</td><td>{{ $s['cr'] !== null ? $s['cr'].'%' : '—' }}</td></tr>
                         @endforeach
                         </tbody>
-                    </table>
+                    </table></div>
                 @else
                     <p style="opacity:.7">{{ __('No visits or leads in this period yet.') }}</p>
                 @endif
@@ -50,7 +50,7 @@
             <x-filament::section :heading="__('A/B tests')">
                 @forelse($tests as $t)
                     <p style="font-weight:600;margin:0 0 .5rem">{{ $t['title'] }} <small dir="ltr" style="opacity:.6">/lp/{{ $t['slug'] }}</small></p>
-                    <table class="ma-ads-table" style="margin-bottom:1rem">
+                    <div class="ma-ads-scroll" style="margin-bottom:1rem"><table class="ma-ads-table">
                         <thead><tr><th>{{ __('Version') }}</th><th>{{ __('Share') }}</th><th>{{ __('Visits') }}</th><th>{{ __('Leads') }}</th><th>{{ __('Conv. rate') }}</th></tr></thead>
                         <tbody>
                         @php($best = collect($t['versions'])->where('visits', '>=', 30)->sortByDesc('cr')->first())
@@ -62,7 +62,7 @@
                             </tr>
                         @endforeach
                         </tbody>
-                    </table>
+                    </table></div>
                 @empty
                     <p style="opacity:.7">{{ __('No A/B test yet. Open a landing page and choose "Create A/B variant".') }}</p>
                 @endforelse
@@ -71,6 +71,10 @@
         </div>
     </div>
     <style>
+        .ma-ads-grid { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); }
+        .ma-ads-grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+        .ma-ads-grid > * { min-width: 0; }
+        .ma-ads-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .ma-ads-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
         .ma-ads-table th { text-align: start; font-weight: 600; opacity: .7; padding: .5rem .6rem; border-bottom: 1px solid rgba(127,127,127,.25); white-space: nowrap; }
         .ma-ads-table td { padding: .6rem; border-bottom: 1px solid rgba(127,127,127,.12); vertical-align: top; }
