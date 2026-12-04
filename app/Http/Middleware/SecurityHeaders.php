@@ -2,10 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Ads\Tracking\TrackingSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Security headers for every response. The public site gets a strict Content-Security-Policy with a
@@ -39,19 +41,22 @@ class SecurityHeaders
         if ($nonce !== null && ! $headers->has('Content-Security-Policy')) {
             $dev = is_file(public_path('hot')) ? ' '.trim((string) file_get_contents(public_path('hot'))) : '';
             $devWs = $dev !== '' ? ' '.preg_replace('#^http#', 'ws', trim($dev)) : '';
-            $headers->set('Content-Security-Policy', implode('; ', [
+            // Hosts of the advertising platforms switched on in the ads dashboard (fixed per platform, never typed in).
+            $ads = $this->adHosts();
+            $headers->set('Content-Security-Policy', implode('; ', array_filter([
                 "default-src 'self'",
-                "script-src 'self' 'nonce-{$nonce}'".$dev,
+                "script-src 'self' 'nonce-{$nonce}'".$dev.$ads('script-src'),
                 "style-src 'self' 'unsafe-inline'".$dev,   // inline style attributes carry CMS colours and GSAP transforms
-                "img-src 'self' data: blob:",
+                "img-src 'self' data: blob:".$ads('img-src'),
                 "font-src 'self' data:".$dev,
-                "connect-src 'self'".$dev.$devWs,
+                "connect-src 'self'".$dev.$devWs.$ads('connect-src'),
+                ($frames = $ads('frame-src')) !== '' ? 'frame-src'.$frames : null,
                 "frame-ancestors 'none'",
                 "base-uri 'self'",
                 "form-action 'self'",
                 "object-src 'none'",
                 "worker-src 'self' blob:",
-            ]));
+            ])));
         } elseif ($isAdmin && ! $headers->has('Content-Security-Policy')) {
             // The dashboard UI library needs inline scripts and eval, so scripts stay unrestricted here;
             // these directives still block injected <base>, plugins and framing.
@@ -59,5 +64,19 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /** @return Closure(string): string */
+    private function adHosts(): Closure
+    {
+        try {
+            $csp = app(TrackingSettings::class)->csp();
+        } catch (Throwable $e) {
+            report($e); // a broken settings row must never take the site down; pixels just stay blocked
+
+            $csp = [];
+        }
+
+        return fn (string $directive) => isset($csp[$directive]) ? ' '.implode(' ', $csp[$directive]) : '';
     }
 }

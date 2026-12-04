@@ -5,10 +5,12 @@ namespace App\Content;
 use App\Content\Contracts\ContentSubject;
 use App\Content\Settings\SettingsGroups;
 use App\Content\Subjects\CollectionSubject;
+use App\Content\Subjects\LandingPageSubject;
 use App\Content\Subjects\MenuSubject;
 use App\Content\Subjects\PageSubject;
 use App\Content\Subjects\ProjectSubject;
 use App\Content\Subjects\SettingsSubject;
+use App\Models\LandingPage;
 use App\Models\Menu;
 use App\Models\Page;
 use App\Models\Project;
@@ -26,6 +28,7 @@ final class SubjectRegistry
             'settings' => in_array($id, SettingsGroups::keys(), true) ? new SettingsSubject($id) : null,
             'menu' => ($menu = Menu::query()->where('key', $id)->first()) ? new MenuSubject($menu) : null,
             'collection' => Collections::exists($id) ? new CollectionSubject($id) : null,
+            'landing' => ($landing = LandingPage::query()->find((int) $id)) ? new LandingPageSubject($landing) : null,
             default => null,
         };
     }

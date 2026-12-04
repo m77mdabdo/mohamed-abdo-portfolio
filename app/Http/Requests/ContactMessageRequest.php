@@ -19,6 +19,8 @@ class ContactMessageRequest extends FormRequest
             'email' => trim((string) $this->input('email')),
             'project_type' => trim((string) $this->input('project_type')) ?: null,
             'message' => trim(str_replace("\r\n", "\n", (string) $this->input('message'))) ?: null,
+            'phone' => trim((string) $this->input('phone')) ?: null,
+            'landing_page' => $this->input('landing_page') ?: null,
         ]);
     }
 
@@ -29,6 +31,8 @@ class ContactMessageRequest extends FormRequest
             'email' => ['required', 'string', 'email:rfc', 'max:190'],
             'project_type' => ['nullable', 'string', 'max:120'],
             'message' => ['nullable', 'string', 'max:5000'],
+            'phone' => ['nullable', 'required_if:require_phone,1', 'string', 'max:40', 'regex:/^\+?[0-9][0-9\s\-().]{5,38}$/'],
+            'landing_page' => ['nullable', 'integer', 'exists:landing_pages,id'],
             'submission_key' => ['required', 'uuid'],
             'website' => ['nullable', 'string', 'max:500'], // honeypot: real people never see it; filled = spam, dropped in the controller
         ];
@@ -42,6 +46,8 @@ class ContactMessageRequest extends FormRequest
             'name.required' => $site->ui('form.required'),
             'email.required' => $site->ui('form.required'),
             'email.email' => $site->ui('form.invalid_email'),
+            'phone.regex' => __('Enter a valid phone number.'),
+            'phone.required_if' => $site->ui('form.required'),
             '*.max' => $site->ui('form.too_long'),
             'submission_key.*' => $site->ui('form.failure'),
         ];

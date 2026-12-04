@@ -295,8 +295,10 @@ const contact: Init = (el, ctx) => {
       const json = await res.json().catch(() => ({}))
       if (res.ok && json.ok) {
         setStatus(json.message || form.dataset.success || '', true)
-        form.reset()
         const key = form.elements.namedItem('submission_key') as HTMLInputElement
+        // advertising pixels (tracking.ts) record the lead with the same ID the server uses, so it counts once
+        if (json.created) document.dispatchEvent(new CustomEvent('site:lead', { detail: { id: key.value } }))
+        form.reset()
         key.value = crypto.randomUUID ? crypto.randomUUID() : key.value // the next message is a new one
       } else if (res.status === 422 && json.errors) {
         Object.entries(json.errors as Record<string, string[]>).forEach(([k, v]) => fieldError(k, v[0]))
