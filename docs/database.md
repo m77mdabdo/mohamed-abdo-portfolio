@@ -53,6 +53,44 @@ Other tables: `slug_redirects` (old project/page addresses → 301), `menus`, `u
 | `contact_messages (status, created_at)`, `submission_key` unique | inbox filters, duplicate-free submissions |
 | `media (sha1)`, `source_key` unique | import idempotency |
 
+## Ads Studio tables
+
+```mermaid
+erDiagram
+    campaigns ||--o{ campaign_spends : "daily spend"
+    campaigns ||--o{ landing_pages : "linked"
+    campaigns ||--o{ tracking_links : ""
+    campaigns ||--o{ contact_messages : "attributed leads"
+    landing_pages ||--o{ landing_pages : "A/B variants (parent_id)"
+    landing_pages ||--o{ landing_sections : "has (ordered)"
+    landing_pages ||--o{ contact_messages : "leads"
+
+    campaigns { bigint id PK; string name; string platform; string objective; string status; string utm_source; string utm_medium; string utm_campaign UK; date starts_on; date ends_on; decimal budget; string budget_type; char currency; decimal target_cpl }
+    campaign_spends { bigint id PK; bigint campaign_id FK; date date; decimal amount; bigint impressions; int clicks }
+    landing_pages { bigint id PK; bigint campaign_id FK; bigint parent_id FK; string variant_label; int weight; string slug UK; json title; json seo; bool is_active; bool focused; int lock_version }
+    landing_sections { bigint id PK; bigint landing_page_id FK; string uid UK; string type; int sort_order; bool is_visible; json data }
+    tracking_links { bigint id PK; bigint campaign_id FK; string destination; bigint landing_page_id FK; string page_slug; string utm_source; string utm_medium; string utm_campaign; string utm_term; string utm_content }
+    ad_daily_stats { bigint id PK; date date; string source; string medium; string campaign; bigint landing_page_id; int visits }
+    ad_settings { bigint id PK; string key UK; longtext value "secrets encrypted"; bigint updated_by FK }
+```
+
+`contact_messages` gains lead attribution columns: `phone`, `landing_page_id`, `campaign_id`, `utm_*`,
+`click_id_type` / `click_id` (fbclid, gclid, ttclid…), `referrer_host`, `landing_path`, `lead_stage`
+(new | contacted | qualified | won | lost | spam), `lead_value`, `lead_notes`, `server_events` (result of the
+Meta / TikTok server-side calls).
+
+Landing pages are published like site pages: subject `landing:<id>` in `content_revisions`. `ad_daily_stats`
+holds counters only (no visitor data): one row per day, source, medium, campaign and landing page, incremented
+with an upsert. `ad_settings.tracking_secrets` (Conversions API tokens) is stored encrypted with the app key.
+
+| Index | Query |
+| --- | --- |
+| `ad_daily_stats` bucket unique | upsert of a visit |
+| `ad_daily_stats (campaign, date)`, `(landing_page_id, date)` | reports by campaign / landing page |
+| `campaign_spends (campaign_id, date)` unique, `(date)` | spend per period |
+| `landing_sections (landing_page_id, sort_order, id)` | sections in display order |
+| `contact_messages (campaign_id / utm_source / landing_page_id / lead_stage, created_at)` | leads reports and filters |
+
 ## Draft / published model
 
 The tables above are the **working copy** (draft). Publishing writes the complete, deterministic snapshot of a
