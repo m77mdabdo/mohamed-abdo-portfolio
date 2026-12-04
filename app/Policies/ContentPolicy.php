@@ -13,36 +13,36 @@ class ContentPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->is_active;
+        return $user->canEditContent();
     }
 
     public function view(User $user, Model $model): bool
     {
-        return $user->is_active;
+        return $user->canEditContent();
     }
 
     public function create(User $user): bool
     {
-        return $user->is_active;
+        return $user->canEditContent();
     }
 
     public function update(User $user, Model $model): bool
     {
-        return $user->is_active;
+        return $user->canEditContent();
     }
 
     public function reorder(User $user): bool
     {
-        return $user->is_active;
+        return $user->canEditContent();
     }
 
     public function delete(User $user, Model $model): bool
     {
-        return $user->is_active && $user->isOwner();
+        return $user->canEditContent() && $user->isOwner();
     }
 
     public function deleteAny(User $user): bool
     {
-        return $user->is_active && $user->isOwner();
+        return $user->canEditContent() && $user->isOwner();
     }
 }

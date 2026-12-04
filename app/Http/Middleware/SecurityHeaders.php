@@ -15,7 +15,7 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $isAdmin = $request->is('admin', 'admin/*', 'livewire*', 'filament/*');
+        $isAdmin = $request->is('admin', 'admin/*', 'ads', 'ads/*', 'livewire*', 'filament/*');
         $nonce = null;
         if (! $isAdmin) {
             $nonce = Vite::useCspNonce();

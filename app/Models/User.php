@@ -41,14 +41,39 @@ class User extends Authenticatable implements FilamentUser, HasEmailAuthenticati
         ];
     }
 
+    /**
+     * Two separate dashboards: /admin (content: owner + editors) and /ads (advertising: owner + media buyers).
+     * A media buyer never enters the content dashboard and an editor never enters the ads dashboard.
+     */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->is_active;
+        return match ($panel->getId()) {
+            'admin' => $this->canEditContent(),
+            'ads' => $this->canManageAds(),
+            default => false,
+        };
     }
 
     public function isOwner(): bool
     {
         return $this->role === Role::Owner;
+    }
+
+    public function isMediaBuyer(): bool
+    {
+        return $this->role === Role::MediaBuyer;
+    }
+
+    /** Owner or editor: the people who work on the site's content. */
+    public function canEditContent(): bool
+    {
+        return $this->is_active && in_array($this->role, [Role::Owner, Role::Editor], true);
+    }
+
+    /** Owner or media buyer: the people who work in the ads dashboard. */
+    public function canManageAds(): bool
+    {
+        return $this->is_active && in_array($this->role, [Role::Owner, Role::MediaBuyer], true);
     }
 
     /** Every sign-in is finished with a code sent to this e-mail (App\Auth\EmailSignInCode); it cannot be switched off. */

@@ -76,7 +76,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-settings', fn (User $user) => $user->is_active && $user->isOwner());
         Gate::define('manage-users', fn (User $user) => $user->is_active && $user->isOwner());
         Gate::define('view-activity', fn (User $user) => $user->is_active && $user->isOwner());
-        Gate::define('edit-content', fn (User $user) => $user->is_active);
+        Gate::define('edit-content', fn (User $user) => $user->canEditContent());
+        // The ads dashboard: campaigns, tracking, landing pages (including publishing them) and leads.
+        Gate::define('manage-ads', fn (User $user) => $user->canManageAds());
 
         RateLimiter::for('contact', fn (Request $request) => [
             Limit::perMinute(3)->by('contact-min:'.$request->ip()),
