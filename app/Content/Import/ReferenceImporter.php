@@ -10,6 +10,7 @@ use App\Content\Publisher;
 use App\Content\Sections\SectionRegistry;
 use App\Content\Settings\SettingsGroups;
 use App\Content\SubjectRegistry;
+use App\Content\Subjects\ProjectSubject;
 use App\Models\Category;
 use App\Models\ContentRevision;
 use App\Models\Media;
@@ -115,8 +116,11 @@ final class ReferenceImporter
         }
     }
 
-    /** @return array<string, int> name => id */
-    private function technologies(): array
+    /**
+     * @param  array<int, string>|null  $only  limit to these names (null = every name in the reference)
+     * @return array<string, int> name => id
+     */
+    private function technologies(?array $only = null): array
     {
         $names = [];
         foreach ($this->data['cube'] as $t) {
@@ -139,6 +143,10 @@ final class ReferenceImporter
             foreach ($row as $i => $n) {
                 $band[$n] = [$r + 1, $i];
             }
+        }
+
+        if ($only !== null) {
+            $names = array_intersect_key($names, array_flip($only));
         }
 
         $ids = [];
@@ -166,11 +174,17 @@ final class ReferenceImporter
         return $ids;
     }
 
-    /** @return array<string, int> slug => id */
-    private function categories(): array
+    /**
+     * @param  array<int, string>|null  $only  limit to these slugs (null = every reference category)
+     * @return array<string, int> slug => id
+     */
+    private function categories(?array $only = null): array
     {
         $ids = [];
         foreach ($this->data['categories'] as $i => $c) {
+            if ($only !== null && ! in_array($c['slug'], $only, true)) {
+                continue;
+            }
             $category = Category::query()->firstOrCreate(['slug' => $c['slug']], ['name' => $c['name'], 'sort_order' => $i + 1]);
             if ($category->wasRecentlyCreated) {
                 $this->count('categories');
@@ -187,44 +201,113 @@ final class ReferenceImporter
             if (Project::query()->where('slug', $p['slug'])->exists()) {
                 continue;
             }
-            $altCover = ['en' => $p['title']['en'].' — '.$p['kind']['en'], 'ar' => $p['title']['ar'].' — '.$p['kind']['ar']];
-            $project = Project::query()->create([
-                'slug' => $p['slug'],
-                'title' => $p['title'],
-                'kind' => $p['kind'],
-                'status_label' => $p['status'],
-                'status_tone' => $p['status']['en'] === 'Live' ? 'live' : 'neutral',
-                'year' => $p['year'],
-                'color' => $p['color'],
-                'summary' => $p['summary'],
-                'brief' => $p['brief'],
-                'built' => $p['built'],
-                'features' => $p['features'],
-                'client' => $p['client'] ?? null,
-                'live_url' => $p['live'] ?? null,
-                'repo_url' => $p['repo'] ?? null,
-                'cover_media_id' => $this->image('work/'.$p['slug'].'.jpg', $altCover),
-                'is_featured' => $p['featured'] ?? false,
-                'sort_order' => $i + 1,
-            ]);
+            $this->fillProject(new Project(['sort_order' => $i + 1]), $p, $technologies, $categories);
             $this->count('projects');
+        }
+    }
 
-            $project->categories()->sync(array_values(array_intersect_key($categories, array_flip($p['categories']))));
-            foreach ($p['stack'] as $k => $name) {
-                $project->stack()->create(['technology_id' => $technologies[$name], 'sort_order' => $k + 1]);
-            }
-            $order = 0;
-            foreach (['d' => 'desktop', 'm' => 'mobile'] as $prefix => $kind) {
-                for ($n = 1; $n <= ($p['gallery'][$prefix] ?? 0); $n++) {
-                    $alt = $kind === 'desktop'
-                        ? ['en' => $p['title']['en'].' — screen '.$n, 'ar' => $p['title']['ar'].' — شاشة '.$n]
-                        : ['en' => $p['title']['en'].' — mobile screen '.$n, 'ar' => $p['title']['ar'].' — شاشة الجوال '.$n];
-                    if ($id = $this->image("work/{$p['slug']}/{$prefix}{$n}.jpg", $alt)) {
-                        $project->gallery()->create(['media_id' => $id, 'kind' => $kind, 'sort_order' => ++$order]);
-                    }
+    /**
+     * Writes a reference project's content, stack, categories and screenshots into $project and saves it.
+     * Fields the reference does not hold (visibility, sort order, next project, SEO) are left as they are.
+     */
+    private function fillProject(Project $project, array $p, array $technologies, array $categories): void
+    {
+        $altCover = ['en' => $p['title']['en'].' — '.$p['kind']['en'], 'ar' => $p['title']['ar'].' — '.$p['kind']['ar']];
+        $project->fill([
+            'slug' => $p['slug'],
+            'title' => $p['title'],
+            'kind' => $p['kind'],
+            'status_label' => $p['status'],
+            'status_tone' => in_array($p['status']['en'], ['Live', 'Live demo'], true) ? 'live' : 'neutral',
+            'year' => $p['year'],
+            'color' => $p['color'],
+            'summary' => $p['summary'],
+            'brief' => $p['brief'],
+            'built' => $p['built'],
+            'features' => $p['features'],
+            'client' => $p['client'] ?? null,
+            'live_url' => $p['live'] ?? null,
+            'repo_url' => $p['repo'] ?? null,
+            'cover_media_id' => $this->image('work/'.$p['slug'].'.jpg', $altCover),
+            'is_featured' => $p['featured'] ?? false,
+        ])->save();
+
+        $project->categories()->sync(array_values(array_intersect_key($categories, array_flip($p['categories']))));
+        $project->stack()->getQuery()->delete();
+        foreach ($p['stack'] as $k => $name) {
+            $project->stack()->create(['technology_id' => $technologies[$name], 'sort_order' => $k + 1]);
+        }
+        $project->gallery()->getQuery()->delete();
+        $order = 0;
+        foreach (['d' => 'desktop', 'm' => 'mobile'] as $prefix => $kind) {
+            for ($n = 1; $n <= ($p['gallery'][$prefix] ?? 0); $n++) {
+                $alt = $kind === 'desktop'
+                    ? ['en' => $p['title']['en'].' — screen '.$n, 'ar' => $p['title']['ar'].' — شاشة '.$n]
+                    : ['en' => $p['title']['en'].' — mobile screen '.$n, 'ar' => $p['title']['ar'].' — شاشة الجوال '.$n];
+                if ($id = $this->image("work/{$p['slug']}/{$prefix}{$n}.jpg", $alt)) {
+                    $project->gallery()->create(['media_id' => $id, 'kind' => $kind, 'sort_order' => ++$order]);
                 }
             }
         }
+        $project->unsetRelations();
+    }
+
+    // ------------------------------------------------- updates for a site that is already running
+
+    /**
+     * Adds reference projects that the site does not have yet, after the existing ones, and publishes them.
+     * Nothing else is created or changed. Returns the slugs that were added.
+     *
+     * @param  array<int, string>  $slugs
+     * @return array<int, string>
+     */
+    public function addProjects(array $slugs): array
+    {
+        $added = [];
+        foreach ($this->referenceProjects($slugs) as $p) {
+            if (Project::query()->where('slug', $p['slug'])->exists()) {
+                continue;
+            }
+            $project = DB::transaction(function () use ($p) {
+                $project = new Project(['sort_order' => (int) Project::query()->max('sort_order') + 1]);
+                $this->fillProject($project, $p, $this->technologies($p['stack']), $this->categories($p['categories']));
+
+                return $project;
+            });
+            $this->publisher->publish(new ProjectSubject($project), null, 'Added from the reference content');
+            $added[] = $p['slug'];
+        }
+
+        return $added;
+    }
+
+    /**
+     * Replaces an imported project with a newer reference entry, but only while the owner has not touched it:
+     * its live title must still be $originalTitleEn and its working copy must have no unpublished changes.
+     * The slug may change (the old address keeps working through a redirect). Returns true when replaced.
+     */
+    public function replaceProject(string $oldSlug, string $originalTitleEn, string $newSlug): bool
+    {
+        $project = Project::query()->where('slug', $oldSlug)->first();
+        $p = $this->referenceProjects([$newSlug])[0] ?? null;
+        if (! $project || ! $p || ($project->title['en'] ?? null) !== $originalTitleEn
+            || Project::query()->where('slug', $newSlug)->exists()) {
+            return false;
+        }
+        $subject = new ProjectSubject($project);
+        if ($this->publisher->hasUnpublishedChanges($subject)) {
+            return false;
+        }
+        DB::transaction(fn () => $this->fillProject($project, $p, $this->technologies($p['stack']), $this->categories($p['categories'])));
+        $this->publisher->publish(new ProjectSubject($project->refresh()), null, 'Updated from the reference content');
+
+        return true;
+    }
+
+    /** @return array<int, array> reference project entries with these slugs, in reference order */
+    private function referenceProjects(array $slugs): array
+    {
+        return array_values(array_filter($this->data['projects'], fn ($p) => in_array($p['slug'], $slugs, true)));
     }
 
     /** @return array<string, Page> key => page */
