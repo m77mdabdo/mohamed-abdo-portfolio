@@ -17,11 +17,11 @@ class ProjectsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_all_nine_reference_projects_are_live_with_galleries(): void
+    public function test_all_reference_projects_are_live_with_galleries(): void
     {
         $this->importReference();
         $html = $this->get('/en/work')->assertOk()->getContent();
-        foreach (['creative-mark', 'dar-el-jamila', 'rehlet-sehha', 'anas-fareed', 'masar', 'riyadat-aljawhara', 'saudi-investment-check', 'brand-makers', 'cashier'] as $slug) {
+        foreach (['creative-mark', 'dar-el-jamila', 'rehlet-sehha', 'anas-fareed', 'masar', 'riyadat-aljawhara', 'saudi-investment-check', 'brand-makers', 'nuzul', 'restaurant-pos', 'creative-store'] as $slug) {
             $this->assertStringContainsString('/en/projects/'.$slug, $html);
             $this->get('/ar/projects/'.$slug)->assertOk();
         }
@@ -79,11 +79,11 @@ class ProjectsTest extends TestCase
     public function test_hidden_and_deleted_projects_disappear(): void
     {
         $this->importReference();
-        $project = Project::query()->where('slug', 'cashier')->first();
+        $project = Project::query()->where('slug', 'restaurant-pos')->first();
         $project->update(['is_visible' => false]);
-        $this->get('/en/projects/cashier')->assertOk(); // still live until published
+        $this->get('/en/projects/restaurant-pos')->assertOk(); // still live until published
         app(Publisher::class)->publish(new ProjectSubject($project));
-        $this->get('/en/projects/cashier')->assertNotFound();
+        $this->get('/en/projects/restaurant-pos')->assertNotFound();
 
         Project::query()->where('slug', 'masar')->first()->delete();
         $this->get('/en/work')->assertDontSee('/en/projects/masar"', false);
