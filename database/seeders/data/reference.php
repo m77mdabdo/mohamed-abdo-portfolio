@@ -196,15 +196,6 @@ return [
             'repo' => 'https://github.com/m77mdabdo/Riyadat_Al_Jawhara',
         ],
         [
-            'slug' => 'saudi-investment-check', 'title' => $b('Saudi Investment Check', 'فحص الاستثمار في السعودية'), 'kind' => $b('Event lead-capture experience', 'تجربة جمع عملاء للمعارض'), 'year' => '2026', 'status' => $b('Live', 'منشور'), 'color' => '#081224',
-            'stack' => ['Laravel 12', 'PHP 8.5', 'MySQL'], 'gallery' => ['d' => 3, 'm' => 3], 'categories' => ['platforms'],
-            'summary' => $b('Visitors scan a QR code at an exhibition stand and move through a cinematic opening straight into registration — sales see them instantly.', 'يمسح الزائر رمز QR في جناح المعرض، فينتقل عبر افتتاحية سينمائية مباشرة إلى التسجيل — ويراه فريق المبيعات فوراً.'),
-            'brief' => $b('Turn a busy exhibition stand into qualified leads, in seconds, on any phone.', 'تحويل زحام جناح المعرض إلى عملاء مؤهلين، في ثوانٍ، ومن أي هاتف.'),
-            'built' => $b('A scroll-driven sequence that zooms into the Kingdom Centre and dissolves into a four-field form. Each registration reaches the sales console and inbox immediately; an eight-question readiness assessment scores visitors as leads.', 'تسلسل يتفاعل مع التمرير يقترب من برج المملكة ثم يذوب في نموذج من أربعة حقول. يصل كل تسجيل إلى لوحة المبيعات وبريدها فوراً، واختبار جاهزية من ثمانية أسئلة يقيّم الزائرين كعملاء محتملين.'),
-            'features' => [$b('QR → cinematic opening → registration', 'QR ← افتتاحية سينمائية ← تسجيل'), $b('Instant sales notification', 'إشعار فوري لفريق المبيعات'), $b('Lead scoring assessment', 'اختبار لتقييم العملاء'), $b('175 automated tests', '175 اختباراً آلياً')],
-            'live' => 'https://investment.dareljamila.com', 'repo' => 'https://github.com/m77mdabdo/Saudi-Investment-Check',
-        ],
-        [
             'slug' => 'brand-makers', 'title' => $b('Brand Makers', 'صنّاع العلامة التجارية'), 'kind' => $b('Company-formation platform', 'منصة تأسيس شركات'), 'year' => '2026', 'status' => $b('On GitHub', 'على GitHub'), 'color' => '#123C54',
             'stack' => ['Laravel 12', 'Tailwind', 'Alpine.js'], 'gallery' => ['d' => 4, 'm' => 3], 'categories' => ['platforms', 'corporate'],
             'summary' => $b('The full client journey for company formation in Saudi Arabia — from first visit to a delivered order.', 'رحلة العميل كاملة لتأسيس شركة في السعودية — من أول زيارة حتى تسليم الطلب.'),

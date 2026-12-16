@@ -21,7 +21,7 @@ class ProjectsTest extends TestCase
     {
         $this->importReference();
         $html = $this->get('/en/work')->assertOk()->getContent();
-        foreach (['creative-mark', 'dar-el-jamila', 'rehlet-sehha', 'anas-fareed', 'masar', 'riyadat-aljawhara', 'saudi-investment-check', 'brand-makers', 'nuzul', 'restaurant-pos', 'creative-store'] as $slug) {
+        foreach (['creative-mark', 'dar-el-jamila', 'rehlet-sehha', 'anas-fareed', 'masar', 'riyadat-aljawhara', 'brand-makers', 'nuzul', 'restaurant-pos', 'creative-store'] as $slug) {
             $this->assertStringContainsString('/en/projects/'.$slug, $html);
             $this->get('/ar/projects/'.$slug)->assertOk();
         }

@@ -63,7 +63,7 @@ class SeoAndLinksTest extends TestCase
     {
         $this->importReference();
         $xml = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8')->getContent();
-        $this->assertSame(2 * (6 + 11), substr_count($xml, '<url>'));
+        $this->assertSame(2 * (6 + 10), substr_count($xml, '<url>'));
         $this->assertStringContainsString('hreflang="ar"', $xml);
         $this->assertStringNotContainsString('/preview', $xml);
         // not production: search engines are kept out

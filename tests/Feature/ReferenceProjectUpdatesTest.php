@@ -113,4 +113,42 @@ class ReferenceProjectUpdatesTest extends TestCase
         $this->runMigration();
         $this->assertSame(0, Project::query()->count());
     }
+
+    private function saudiInvestmentCheck(): Project
+    {
+        $this->importReference();
+        $project = Project::query()->create([
+            'slug' => 'saudi-investment-check', 'title' => ['en' => 'Saudi Investment Check', 'ar' => 'فحص الاستثمار في السعودية'],
+            'kind' => ['en' => 'Event lead-capture experience', 'ar' => 'تجربة جمع عملاء للمعارض'],
+            'status_label' => ['en' => 'Live', 'ar' => 'منشور'], 'status_tone' => 'live',
+            'summary' => ['en' => 'Saudi summary', 'ar' => 'ملخص'], 'sort_order' => 7,
+        ]);
+        app(Publisher::class)->publish(new ProjectSubject($project->refresh()));
+        $this->get('/en/projects/saudi-investment-check')->assertOk();
+
+        return $project;
+    }
+
+    public function test_saudi_investment_check_is_hidden_from_the_site_but_kept(): void
+    {
+        $project = $this->saudiInvestmentCheck();
+
+        (require database_path('migrations/2026_12_16_000200_hide_saudi_investment_check.php'))->up();
+
+        $this->get('/en/projects/saudi-investment-check')->assertNotFound();
+        $this->get('/ar/work')->assertDontSee('/ar/projects/saudi-investment-check', false);
+        $this->get('/en')->assertDontSee('Saudi Investment Check');
+        $this->assertFalse($project->refresh()->is_visible); // hidden, not deleted: one switch brings it back
+    }
+
+    public function test_hiding_never_publishes_the_owners_unpublished_changes(): void
+    {
+        $project = $this->saudiInvestmentCheck();
+        $project->update(['summary' => ['en' => 'Draft in progress', 'ar' => 'مسودة']]);
+
+        (require database_path('migrations/2026_12_16_000200_hide_saudi_investment_check.php'))->up();
+
+        $this->assertFalse($project->refresh()->is_visible);
+        $this->get('/en/projects/saudi-investment-check')->assertOk()->assertDontSee('Draft in progress');
+    }
 }
