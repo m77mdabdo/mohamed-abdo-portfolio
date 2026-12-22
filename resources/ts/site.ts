@@ -29,7 +29,8 @@ function boot() {
   let lenis: Lenis | null = null
   let tick: ((t: number) => void) | null = null
   if (!motionOff && html.dataset.smooth === '1' && fine) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true })
+    // lerp instead of a fixed 1.15 s glide: the page follows the wheel closely, so scrolling feels light, not floaty
+    lenis = new Lenis({ lerp: 0.12, smoothWheel: true })
     lenis.on('scroll', ScrollTrigger.update)
     tick = (time: number) => lenis!.raf(time * 1000)
     gsap.ticker.add(tick)
@@ -180,8 +181,8 @@ function curtain(ctx: Ctx) {
     if (url.origin !== location.origin || url.pathname.startsWith('/admin') || url.pathname.includes('/cv/download')) return
     if (url.pathname === location.pathname && url.search === location.search) return
     e.preventDefault()
-    gsap.to(el, { autoAlpha: 1, duration: 0.35, ease: 'power2.out', onComplete: () => { location.href = url.href } })
-    ctx.timer(() => { location.href = url.href }, 900) // safety net
+    gsap.to(el, { autoAlpha: 1, duration: 0.2, ease: 'power2.out', onComplete: () => { location.href = url.href } })
+    ctx.timer(() => { location.href = url.href }, 500) // safety net
   })
 }
 
@@ -236,7 +237,7 @@ function footer(ctx: Ctx) {
 
 /* --------------------------------------------------------------- loader */
 /** Greeting screen on the first visit of the home page in a session. It is not a progress bar:
-    it leaves as soon as fonts and the portrait are ready, and never stays longer than 1.6 s. */
+    it leaves as soon as fonts and the portrait are ready, and never stays longer than 1.1 s. */
 function loader(ctx: Ctx) {
   let seen = false
   try { seen = sessionStorage.getItem('ma-loader') === '1' } catch { /* storage blocked */ }
@@ -257,10 +258,10 @@ function loader(ctx: Ctx) {
   let done = false
   const finish = () => {
     if (done) return; done = true
-    gsap.to(el, { yPercent: -100, duration: 1, ease: 'expo.inOut', onComplete: () => el.remove() })
+    gsap.to(el, { yPercent: -100, duration: 0.8, ease: 'expo.inOut', onComplete: () => el.remove() })
     ctx.timer(() => { html.classList.remove('is-loading'); document.dispatchEvent(new Event('site:loaded')) }, 250)
   }
-  Promise.race([ready.then(() => new Promise(r => setTimeout(r, 650))), new Promise(r => setTimeout(r, 1600))]).then(finish)
+  Promise.race([ready.then(() => new Promise(r => setTimeout(r, 300))), new Promise(r => setTimeout(r, 1100))]).then(finish)
   ctx.cleanup(() => { el.remove(); html.classList.remove('is-loading') })
 }
 
