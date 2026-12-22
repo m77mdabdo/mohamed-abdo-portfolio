@@ -26,6 +26,48 @@ function webglAvailable(): boolean {
   } catch { return false }
 }
 
+/* The portrait's rim light is two drop-shadows. As a CSS filter the browser re-applies them on every frame the
+   hero moves (scroll parallax, pointer lean), which was the main cost of scrolling the home page. Drawing the lit
+   portrait once into a bitmap gives the same picture for free afterwards. Browsers without canvas filters keep CSS. */
+function bakeRimLight(img: HTMLImageElement, ctx: Ctx) {
+  const bake = () => {
+    if (!img.isConnected || !img.naturalWidth || !img.offsetWidth || img.classList.contains('lit')) return
+    const c = document.createElement('canvas')
+    const g = c.getContext('2d')
+    if (!g || !('filter' in g)) return
+    const W = img.naturalWidth, H = img.naturalHeight
+    const k = 1 / Math.min(img.offsetWidth / W, img.offsetHeight / H) // CSS px → image px (object-fit: contain)
+    const s = ctx.rtl ? -1 : 1
+    // the glow spills past the photo's sides, so the bitmap gets room for it there; CSS widens the box by the
+    // same share (--rim-pad), which keeps the person exactly the same size and in the same place
+    const pad = Math.ceil(56 * k)
+    c.width = W + 2 * pad; c.height = H
+    g.filter = `contrast(1.08) drop-shadow(${-10 * s * k}px 0 ${18 * k}px rgba(73,221,228,.55)) drop-shadow(${12 * s * k}px ${-4 * k}px ${26 * k}px rgba(193,91,70,.55))`
+    g.drawImage(img, pad, 0)
+    // the soft fade at the bottom and the start edge (CSS mask on .me img) is drawn in too: a mask also costs every frame
+    const cs = getComputedStyle(img)
+    if ((cs.maskImage || cs.getPropertyValue('-webkit-mask-image')) !== 'none') {
+      g.filter = 'none'; g.globalCompositeOperation = 'destination-in'
+      const fade = (x0: number, y0: number, x1: number, y1: number, stop: number) => {
+        const lg = g.createLinearGradient(x0, y0, x1, y1); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(stop, '#000')
+        g.fillStyle = lg; g.fillRect(0, 0, c.width, c.height)
+      }
+      fade(0, H, 0, 0, 0.28) // linear-gradient(to top, transparent 0, #000 28%)
+      fade(pad, 0, pad + W, 0, 0.16) // linear-gradient(to right, transparent 0, #000 16%) over the photo itself
+    }
+    c.toBlob(blob => {
+      if (!blob || !img.isConnected) return
+      const url = URL.createObjectURL(blob)
+      img.closest('picture')?.querySelectorAll('source').forEach(src => src.remove())
+      img.addEventListener('load', () => { img.style.setProperty('--rim-pad', String(pad / W)); img.classList.add('lit') }, { once: true })
+      img.removeAttribute('srcset'); img.src = url
+      ctx.cleanup(() => URL.revokeObjectURL(url))
+    }, 'image/webp', 0.95)
+  }
+  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(bake, { timeout: 3000 }) : setTimeout(bake, 1200))
+  img.complete ? later() : ctx.on(img, 'load', later, { once: true })
+}
+
 const hero: Init = (el, ctx) => {
   const canvas = $<HTMLCanvasElement>(el, '[data-gl]')
   const me = $(el, '[data-me]')
@@ -49,6 +91,9 @@ const hero: Init = (el, ctx) => {
     canvas?.remove()
     fallback()
   }
+
+  const portrait = $<HTMLImageElement>(el, '.me img')
+  if (portrait) bakeRimLight(portrait, ctx)
 
   if (ctx.reduced) return
   const track = $(el, '[data-name-track]')

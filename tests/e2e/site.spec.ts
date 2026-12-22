@@ -96,6 +96,33 @@ test('reduced motion: everything readable, no 3D, no loader', async ({ browser }
   await context.close()
 })
 
+test('the portrait rim light is drawn once, so scrolling never re-runs a CSS filter or mask', async ({ browser }) => {
+  for (const [locale, width] of [['ar', 1440], ['en', 390]] as const) {
+    const context = await browser.newContext({ viewport: { width, height: 900 } })
+    const page = await context.newPage()
+    const errors = watchErrors(page)
+    await page.goto(`/${locale}`)
+    const img = page.locator('.me img')
+    const layout = () => img.evaluate(el => ({ h: (el as HTMLElement).offsetHeight, bottom: (el as HTMLElement).offsetTop + (el as HTMLElement).offsetHeight }))
+    const before = await layout() // layout box, unaffected by the intro's transforms
+    await expect(img).toHaveClass(/\blit\b/, { timeout: 8000 })
+    // the intro briefly animates an inline brightness filter; once it ends nothing filters the photo any more
+    await expect.poll(() => img.evaluate(el => getComputedStyle(el).filter), { timeout: 6000 }).toBe('none')
+    const after = await img.evaluate(el => {
+      const cs = getComputedStyle(el)
+      return { filter: cs.filter, mask: cs.maskImage || cs.getPropertyValue('-webkit-mask-image'), src: (el as HTMLImageElement).currentSrc }
+    })
+    expect(after).toMatchObject({ filter: 'none', mask: 'none' })
+    expect(after.src.startsWith('blob:')).toBe(true)
+    // the photo keeps its height and bottom edge (the bitmap only gains room for the glow at the sides)
+    const now = await layout()
+    expect(Math.abs(now.h - before.h)).toBeLessThan(2)
+    expect(Math.abs(now.bottom - before.bottom)).toBeLessThan(2)
+    expect(errors).toEqual([])
+    await context.close()
+  }
+})
+
 test('without WebGL the hero shows the static orb', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
   await context.addInitScript(() => {
