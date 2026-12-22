@@ -42,6 +42,37 @@ final class Icons
         return new HtmlString('<svg viewBox="0 0 24 24" width="'.$size.'" height="'.$size.'" aria-hidden="true" focusable="false">'.$body.'</svg>');
     }
 
+    /**
+     * One hidden <svg> holding each icon once as a <symbol>, so a list that repeats the same icons
+     * (the looping skills band shows every tile three times) sends and draws each path a single time.
+     *
+     * @param  iterable<string|null>  $names
+     */
+    public static function sprite(iterable $names): HtmlString
+    {
+        $symbols = collect($names)->unique()->map(function (?string $name) {
+            $icon = self::all()[$name] ?? null;
+            $body = $icon
+                ? '<path fill="currentColor" d="'.e($icon['path']).'"/>'
+                : '<circle cx="12" cy="12" r="5" fill="currentColor"/>';
+
+            return '<symbol id="'.self::symbolId($name).'" viewBox="0 0 24 24">'.$body.'</symbol>';
+        })->implode('');
+
+        return new HtmlString('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'.$symbols.'</svg>');
+    }
+
+    /** An icon drawn from the page's sprite (see sprite()). */
+    public static function use(?string $name, int $size = 22): HtmlString
+    {
+        return new HtmlString('<svg viewBox="0 0 24 24" width="'.$size.'" height="'.$size.'" aria-hidden="true" focusable="false"><use href="#'.self::symbolId($name).'"/></svg>');
+    }
+
+    private static function symbolId(?string $name): string
+    {
+        return 'ico-'.substr(md5((string) $name), 0, 10);
+    }
+
     /** Best icon for a technology name ("Laravel 13" → "Laravel", "Tailwind 4" → "Tailwind CSS"). */
     public static function guess(string $name): ?string
     {

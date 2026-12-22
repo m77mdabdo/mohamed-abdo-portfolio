@@ -56,6 +56,11 @@
     <style nonce="{{ Vite::cspNonce() }}">:root{--brick:{{ $look['accent'] }};--turq:{{ $look['signal'] }}}</style>
     <script nonce="{{ Vite::cspNonce() }}">document.documentElement.classList.replace('no-js','js')</script>
     @vite(['resources/css/site.css', 'resources/ts/site.ts'])
+    {{-- Chrome and Edge fetch the next page while the pointer rests on a link, so most clicks open instantly.
+         The dashboard, downloads and forms are left out; other browsers simply ignore this block. --}}
+    @unless($site->isPreview())
+    <script type="speculationrules" nonce="{{ Vite::cspNonce() }}">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin*","/ads*","/*/cv/download*","/livewire*"]}},{"not":{"selector_matches":"[download], [target=_blank], [rel~=nofollow]"}}]},"eagerness":"moderate"}]}</script>
+    @endunless
     @if($meta['jsonld'])
         <script type="application/ld+json" nonce="{{ Vite::cspNonce() }}">{!! json_encode($meta['jsonld'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     @endif
