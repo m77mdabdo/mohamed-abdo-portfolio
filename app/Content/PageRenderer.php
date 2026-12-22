@@ -45,8 +45,10 @@ final class PageRenderer
             if (! $type->shouldRender($section, $context, $prepared)) {
                 continue;
             }
-            // first: the section opens the page, so its main image is the likely LCP and loads with priority
-            $out[] = ['view' => $type->view(), 'data' => ['s' => $section, 'site' => $this->site, 'locale' => $locale, 'first' => $out === []] + $prepared];
+            // first: the section opens the page, so its main image is the likely LCP and loads with priority.
+            // A page header is only text, so the section right below it is still on the first screen.
+            $first = $out === [] || (count($out) === 1 && $out[0]['view'] === 'sections.page-header');
+            $out[] = ['view' => $type->view(), 'data' => ['s' => $section, 'site' => $this->site, 'locale' => $locale, 'first' => $first] + $prepared];
         }
 
         return $out;
