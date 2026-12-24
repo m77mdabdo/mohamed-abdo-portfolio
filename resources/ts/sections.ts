@@ -78,14 +78,25 @@ const hero: Init = (el, ctx) => {
   const fallback = () => { if (me && !$(me, '.fallback-orb')) me.insertAdjacentHTML('afterbegin', '<div class="fallback-orb" aria-hidden="true"></div>') }
 
   if (canvas && sceneOn && !ctx.reduced && !saveData && webglAvailable()) {
-    // Loaded after the page is interactive so the 3D code never delays the first paint.
-    const start = () => import('./hero3d').then(({ createHeroScene }) => {
-      if (!canvas.isConnected) return
-      const css = getComputedStyle(document.documentElement)
-      scene = createHeroScene(canvas, { brick: css.getPropertyValue('--brick').trim() || '#C15B46', signal: css.getPropertyValue('--turq').trim() || '#49DDE4', light: !ctx.fine || innerWidth < 900 })
-      if (!scene) { canvas.remove(); fallback() }
-    }).catch(() => { canvas.remove(); fallback() })
-    'requestIdleCallback' in window ? requestIdleCallback(() => start(), { timeout: 1500 }) : setTimeout(start, 300)
+    // Parsing three.js and compiling the shaders takes ~130 ms of main thread even on a fast laptop. Doing that
+    // while the page is still settling, or while the visitor scrolls, is what made the first scroll stutter, so it
+    // waits for the load event, then for a quiet moment (no scrolling for 400 ms), and the canvas fades in.
+    let started = false, lastScroll = 0
+    ctx.on(window, 'scroll', () => { lastScroll = performance.now() }, { passive: true })
+    const start = () => {
+      if (started) return
+      if (performance.now() - lastScroll < 400) { ctx.timer(start, 400); return }
+      started = true
+      import('./hero3d').then(({ createHeroScene }) => {
+        if (!canvas.isConnected) return
+        const css = getComputedStyle(document.documentElement)
+        scene = createHeroScene(canvas, { brick: css.getPropertyValue('--brick').trim() || '#C15B46', signal: css.getPropertyValue('--turq').trim() || '#49DDE4', light: !ctx.fine || innerWidth < 900 })
+        if (!scene) { canvas.remove(); fallback(); return }
+        requestAnimationFrame(() => canvas.classList.add('on'))
+      }).catch(() => { canvas.remove(); fallback() })
+    }
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 2500 }) : ctx.timer(start, 600))
+    document.readyState === 'complete' ? idle() : ctx.on(window, 'load', idle, { once: true })
     ctx.cleanup(() => scene?.destroy())
   } else {
     canvas?.remove()
