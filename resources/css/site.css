@@ -119,6 +119,7 @@ html[lang="ar"] .hero .name .track { letter-spacing: 0; line-height: 1.15; font-
 /* same for the glowing ring and the no-WebGL orb: their soft shadows are drawn once, then only moved */
 .me-ring, .me .fallback-orb { will-change: transform; }
 .me canvas { position: absolute; left: 50%; top: 4%; width: 118%; aspect-ratio: 1; max-width: none; transform: translateX(-50%); z-index: 0; }
+.me canvas { opacity: 0; transition: opacity .9s ease; } .me canvas.on { opacity: 1; } /* fades in once the 3D scene is ready */
 .me-ring { position: absolute; left: 50%; top: 10%; width: 88%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; border: 1px solid rgba(73,221,228,.35); box-shadow: 0 0 80px rgba(73,221,228,.18), inset 0 0 60px rgba(193,91,70,.25); z-index: 0; }
 .me img { position: relative; z-index: 1; width: 100%; height: auto; max-height: 100%; object-fit: contain; object-position: bottom; transform-origin: bottom center;
   filter: contrast(1.08) drop-shadow(-10px 0 18px rgba(73,221,228,.55)) drop-shadow(12px -4px 26px rgba(193,91,70,.55)); }
