@@ -98,6 +98,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "GHSA-84qc-g7hh-cwgg": "openspout ODS/XLSX readers: the site never reads spreadsheets (no Filament import/export). Fixed only in openspout 5.16.1, which filament/actions (^4.23) does not allow yet. Remove once Filament allows it."
+            }
         }
     },
     "minimum-stability": "stable",
